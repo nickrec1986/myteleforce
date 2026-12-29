@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { CAL_DISCOVERY_PATH, CAL_DISCOVERY_URL, LEAD_STORAGE_KEY } from '../consts';
 ---
 <BaseLayout
   title="Thanks — we'll be in touch | Teleforce"
@@ -19,8 +20,27 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </header>
 
   <article class="post">
-    <p class="lead">Your message reached the Teleforce team. If you wrote about a program, we'll review it and come back with a staffing plan — usually within two business days. If you applied for a role, we'll read the application and reply the same way.</p>
-    <p>In the meantime, you can keep reading on <a href="/blog/">Signal</a>, our journal on bilingual and nearshore support, or head back to the <a href="/">home page</a>.</p>
+    <p class="lead">Your message reached the Teleforce team. If you wrote about a program, we'll review it and come back with a staffing plan — usually within two business days.</p>
+    <p>If you want to talk sooner, book a 30-minute discovery call below. We'll come prepared.</p>
+  </article>
+
+  <section class="book-call" id="book">
+    <div class="wrap">
+      <div class="eyebrow">Discovery call</div>
+      <h2 class="disp">Pick a time that works.</h2>
+      <p class="sub">Teleforce Discovery Call · 30 minutes. Choose a slot and we'll send a calendar invite.</p>
+      <div class="cal-shell">
+        <div id="cal-discovery-inline" class="cal-embed"></div>
+      </div>
+      <p class="cal-fallback">
+        Calendar not loading?
+        <a id="cal-fallback-link" href={CAL_DISCOVERY_URL} target="_blank" rel="noopener noreferrer">Open the scheduler in a new tab</a>
+      </p>
+    </div>
+  </section>
+
+  <article class="post post-after">
+    <p>You can also keep reading on <a href="/blog/">Signal</a>, our journal on bilingual and nearshore support, or head back to the <a href="/">home page</a>.</p>
 
     <div class="cta-box">
       <h4>Want to get ahead of the call?</h4>
@@ -28,4 +48,110 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <a href="/" class="btn btn-amber">Back to home</a>
     </div>
   </article>
+
+  <script is:inline define:vars={{ CAL_DISCOVERY_PATH, CAL_DISCOVERY_URL, LEAD_STORAGE_KEY }}>
+    (function () {
+      var name = '';
+      var email = '';
+      try {
+        var raw = sessionStorage.getItem(LEAD_STORAGE_KEY);
+        if (raw) {
+          var stored = JSON.parse(raw);
+          if (stored && typeof stored.name === 'string') name = stored.name;
+          if (stored && typeof stored.email === 'string') email = stored.email;
+        }
+      } catch (e) {}
+
+      var fallback = document.getElementById('cal-fallback-link');
+      if (fallback && (name || email)) {
+        var params = new URLSearchParams();
+        if (name) params.set('name', name);
+        if (email) params.set('email', email);
+        fallback.href = CAL_DISCOVERY_URL + '?' + params.toString();
+      }
+
+      (function (C, A, L) {
+        var p = function (a, ar) { a.q.push(ar); };
+        var d = C.document;
+        C.Cal = C.Cal || function () {
+          var cal = C.Cal;
+          var ar = arguments;
+          if (!cal.loaded) {
+            cal.ns = {};
+            cal.q = cal.q || [];
+            d.head.appendChild(d.createElement('script')).src = A;
+            cal.loaded = true;
+          }
+          if (ar[0] === L) {
+            var api = function () { p(api, arguments); };
+            var namespace = ar[1];
+            api.q = api.q || [];
+            if (typeof namespace === 'string') {
+              cal.ns[namespace] = cal.ns[namespace] || api;
+              p(cal.ns[namespace], ar);
+              p(cal, ['initNamespace', namespace]);
+            } else {
+              p(cal, ar);
+            }
+            return;
+          }
+          p(cal, ar);
+        };
+      })(window, 'https://app.cal.com/embed/embed.js', 'init');
+
+      Cal('init', 'discovery-call', { origin: 'https://cal.com' });
+
+      var config = { layout: 'month_view', theme: 'light' };
+      if (name) config.name = name;
+      if (email) config.email = email;
+
+      Cal.ns['discovery-call']('inline', {
+        elementOrSelector: '#cal-discovery-inline',
+        calLink: CAL_DISCOVERY_PATH,
+        config: config,
+      });
+
+      Cal.ns['discovery-call']('ui', {
+        theme: 'light',
+        layout: 'month_view',
+        hideEventTypeDetails: false,
+        styles: { branding: { brandColor: '#F2A82B' } },
+      });
+    })();
+  </script>
 </BaseLayout>
+
+<style>
+  .book-call { padding: 8px 0 28px; }
+  .book-call h2.disp { margin-bottom: 8px; }
+  .cal-shell {
+    margin-top: 22px;
+    border: 1px solid var(--line-paper);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .cal-embed {
+    width: 100%;
+    min-height: 560px;
+  }
+  .cal-embed iframe { display: block; width: 100%; }
+  .cal-fallback {
+    margin: 14px 0 0;
+    font-size: 14.5px;
+    color: var(--on-paper-mut);
+  }
+  .cal-fallback a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--sage);
+  }
+  .cal-fallback a:hover { text-decoration-color: var(--amber); }
+  .post-after { padding-top: 12px; }
+  @media (max-width: 720px) {
+    .cal-embed { min-height: 640px; }
+    .book-call { padding-bottom: 16px; }
+    .cal-fallback { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
+</style>
