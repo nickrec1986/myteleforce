@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /thanks
 Disallow: /thankyou
+Disallow: /careers/thanks
 
 Sitemap: https://myteleforce.com/sitemap-index.xml

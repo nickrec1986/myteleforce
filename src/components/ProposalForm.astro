@@ -1,6 +1,6 @@
 ---
 // On-page proposal capture form for landing pages. Anchor id="proposal".
-import { SITE, PHONE, PHONE_HREF, FORM_ACTION } from '../consts';
+import { SITE, PHONE, PHONE_HREF, FORM_ACTION, LEAD_STORAGE_KEY } from '../consts';
 
 interface Props {
   heading?: string;
@@ -28,7 +28,7 @@ const {
         <p class="sub" style="color:var(--on-dark-mut)">{sub}</p>
         <p class="sub" style="color:var(--on-dark-mut);margin-top:18px">Prefer to talk? Call <a href={PHONE_HREF} style="color:var(--amber);font-weight:600">{PHONE}</a>.</p>
       </div>
-      <form method="POST" action={FORM_ACTION}>
+      <form method="POST" action={FORM_ACTION} data-lead-form>
         <input type="hidden" name="_subject" value={subject} />
         <input type="hidden" name="_template" value="table" />
         <input type="hidden" name="_captcha" value="false" />
@@ -44,3 +44,25 @@ const {
     </div>
   </div>
 </section>
+
+<script is:inline define:vars={{ LEAD_STORAGE_KEY }}>
+  (function () {
+    document.querySelectorAll('form[data-lead-form]').forEach(function (form) {
+      if (form.dataset.leadBound) return;
+      form.dataset.leadBound = '1';
+      form.addEventListener('submit', function () {
+        try {
+          var nameField = form.querySelector('[name="name"]');
+          var emailField = form.querySelector('[name="email"]');
+          sessionStorage.setItem(
+            LEAD_STORAGE_KEY,
+            JSON.stringify({
+              name: nameField && nameField.value ? nameField.value.trim() : '',
+              email: emailField && emailField.value ? emailField.value.trim() : '',
+            })
+          );
+        } catch (e) {}
+      });
+    });
+  })();
+</script>

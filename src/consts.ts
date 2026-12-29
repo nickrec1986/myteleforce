@@ -15,6 +15,11 @@ export const SITE = {
 export const FORM_ALIAS = 'b51bbe084a1d3308de0df272e7e8dd49';
 export const FORM_ACTION = `https://formsubmit.co/${FORM_ALIAS}`;
 
+// Public Cal.com event used after a client lead submits the proposal form.
+export const CAL_DISCOVERY_PATH = 'teleforce/discovery-call';
+export const CAL_DISCOVERY_URL = `https://cal.com/${CAL_DISCOVERY_PATH}`;
+export const LEAD_STORAGE_KEY = 'teleforceLead';
+
 export const STATS = [
   { n: '30+', k: 'Years operating' },
   { n: '20+', k: 'Industries served' },
